@@ -1,0 +1,12 @@
+{
+  "name": "1password-backup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline, encrypted emergency viewer for 1Password exports",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/core.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

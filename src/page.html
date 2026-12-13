@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<title>Emergency Vault · Offline 1Password backup</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brandmark" aria-hidden="true">EV</span><div><strong>Emergency Vault</strong><span class="muted">An offline companion for your 1Password export</span></div></div>
+  <div class="header-actions"><span class="badge">Local processing</span><button id="save-viewer" class="quiet">Save this viewer</button><button id="lock" hidden>Lock vault</button></div>
+</header>
+<main>
+  <noscript><p class="notice error">This viewer needs JavaScript. Open the HTML file in a full browser; a file preview may not run it.</p></noscript>
+  <p id="compatibility" class="notice error" hidden></p>
+  <section id="welcome">
+    <div class="intro"><p class="eyebrow">KEEP A WAY BACK IN</p><h1>Your accounts.<br>Your backup. Your browser.</h1><p class="lede">Create an encrypted snapshot, then find what you need when you need it. Keep this HTML file and your backup together.</p></div>
+    <div class="tabs" role="tablist" aria-label="Choose a task"><button id="open-tab" role="tab" aria-selected="true" aria-controls="open-panel">Open a backup</button><button id="build-tab" role="tab" aria-selected="false" aria-controls="build-panel">Create a backup</button></div>
+    <div class="setup-grid">
+      <section id="open-panel" class="card" role="tabpanel" aria-labelledby="open-tab">
+        <h2>Unlock your saved backup</h2><p class="muted">Select an encrypted <code>.vault</code> file created by this viewer.</p>
+        <form id="open-form">
+          <label for="backup-file">Encrypted backup</label><input id="backup-file" type="file" accept=".vault" required>
+          <label for="open-password">Backup passphrase</label><input id="open-password" type="password" autocomplete="off" spellcheck="false" required>
+          <button class="primary full" id="open-button" type="submit">Unlock backup</button>
+        </form>
+        <p class="small muted">There is no password reset. Use the passphrase you chose when creating this backup.</p>
+      </section>
+      <section id="build-panel" class="card" role="tabpanel" aria-labelledby="build-tab" hidden>
+        <h2>Create your emergency copy</h2><p class="muted">Choose your original <code>.1pux</code> export. It stays on this device.</p>
+        <form id="build-form">
+          <label for="export-file">1Password export</label><input id="export-file" type="file" accept=".1pux" required>
+          <label for="build-password">New backup passphrase</label><input id="build-password" type="password" minlength="16" autocomplete="new-password" spellcheck="false" required aria-describedby="passphrase-help">
+          <p id="passphrase-help" class="small muted">At least 16 characters. Use a long, unique passphrase and keep a copy somewhere you can reach without 1Password.</p>
+          <label for="confirm-password">Repeat passphrase</label><input id="confirm-password" type="password" minlength="16" autocomplete="new-password" spellcheck="false" required>
+          <button class="primary full" id="build-button" type="submit">Create encrypted backup</button>
+        </form>
+        <p class="small muted">The original export is preserved byte for byte inside the encrypted file. This does not modify your 1Password account.</p>
+      </section>
+      <aside class="explain"><h3>A backup you can carry</h3><ol><li><strong>Keep two files.</strong><span>This viewer and your encrypted backup.</span></li><li><strong>Open it offline.</strong><span>No account, server, or installation is needed on a compatible browser.</span></li><li><strong>Practice once.</strong><span>Test searches, passwords, and an attachment before you need them.</span></li></ol><div class="aside-note"><strong>Using a phone or tablet?</strong><p>Test the exact opening process first. A file preview may not run this app. Desktop Safari, Chrome, Firefox, and Edge are the intended targets; mobile compatibility is not guaranteed.</p></div></aside>
+    </div>
+  </section>
+  <div id="status-wrap" hidden><progress id="progress" max="1" value="0" hidden></progress><p id="status" role="status" aria-live="polite"></p></div>
+  <section id="created" class="notice success" hidden><h2>Your encrypted backup is ready</h2><p id="created-summary"></p><button id="download-backup" class="primary">Save encrypted backup</button><button id="open-created">Open this backup</button><p class="small">Save the backup outside this source repository. Keep another copy in a separate location. The original .1pux is still unencrypted; remove that working copy after verifying your backup, accounting for any synced or historical copies.</p></section>
+  <section id="workspace" hidden>
+    <div class="vault-heading"><div><p class="eyebrow">EMERGENCY SNAPSHOT</p><h1>Your vault, within reach.</h1><p id="snapshot" class="muted"></p></div><button id="verify">Verify all backup blocks</button></div>
+    <div class="tools"><div class="search-wrap"><label for="search">Find an account</label><input id="search" type="search" placeholder="Search titles, usernames, sites, tags, notes…" autocomplete="off" spellcheck="false"></div><div><label for="vault-filter">Vault</label><select id="vault-filter"><option value="">All vaults</option></select></div><div><label for="state-filter">Items</label><select id="state-filter"><option value="active">Active</option><option value="all">All, including archived</option><option value="archived">Archived</option></select></div></div>
+    <div class="explorer"><section class="item-pane" aria-label="Search results"><p id="result-count" class="small muted"></p><div id="item-list"></div><button id="more" hidden>Show more results</button></section><article id="detail" class="detail"><div class="empty"><h2>Select an item</h2><p>Its saved details will appear here.</p></div></article></div>
+    <details id="file-browser" class="card compact"><summary>All exported files and attachments</summary><p class="small muted">Includes custom icons and files not linked to an item. Files are decrypted only when downloaded.</p><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="Filter filenames" autocomplete="off"><div id="file-list"></div><button id="file-more" hidden>Show more files</button></details>
+    <details class="card compact"><summary>Restore the original 1Password export</summary><p>Downloads the exact original <code>.1pux</code> file for import into a compatible password manager. This decrypted download contains your secrets.</p><label class="check"><input id="restore-confirm" type="checkbox"> I understand that the downloaded .1pux will be unencrypted.</label><button id="restore" disabled>Download original export</button></details>
+    <p class="small muted">Locks after 5 minutes without interaction, or after 30 seconds hidden. A lock cannot erase clipboard history or files you downloaded. Close the tab when finished.</p>
+  </section>
+  <footer><p>Independent emergency viewer · Not affiliated with 1Password · Version 1.0.0</p><p>No automatic uploads, analytics, remote scripts, or browser storage. Opening a website link leaves this viewer. Passkeys are not included in desktop 1PUX exports.</p><p>This project has not received an independent security audit. Keep a verified backup and recovery methods for your important accounts.</p></footer>
+</main>
+<script>__JS__</script>
+</body>
+</html>

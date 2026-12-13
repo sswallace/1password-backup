@@ -1,0 +1,16 @@
+# Never commit real exports, encrypted backups, or downloaded attachments.
+*.1pux
+*.1pif
+*.vault
+*.opvault
+*.csv
+export.data
+export.attributes
+files/
+backups/
+private/
+downloads/
+test-output/
+node_modules/
+.DS_Store
+*.log

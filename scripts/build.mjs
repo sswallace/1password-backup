@@ -1,0 +1,13 @@
+import {readFile, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const root=new URL('../',import.meta.url);
+const read=path=>readFile(new URL(path,root),'utf8');
+const [template,css,core,app]=await Promise.all(['src/page.html','src/style.css','src/core.js','src/app.js'].map(read));
+const js=`'use strict';\n(()=>{\n${core.replace(/^export /gm,'')}\n${app}\n})();`;
+if (/<\/script/i.test(js)||/<\/style/i.test(css))throw new Error('Unexpected closing tag in source.');
+const hash=s=>createHash('sha256').update(s).digest('base64');
+const csp=`default-src 'none'; script-src 'sha256-${hash(js)}'; style-src 'sha256-${hash(css)}'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'`;
+const html=template.replace('__CSP__',csp).replace('__CSS__',()=>css).replace('__JS__',()=>js);
+await writeFile(new URL('emergency-viewer.html',root),html);
+await writeFile(new URL('index.html',root),html);
+console.log(`Built two identical standalone entry points (${Buffer.byteLength(html).toLocaleString()} bytes each).`);
