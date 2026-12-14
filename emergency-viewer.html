@@ -3,69 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LqiCx40AKHZn+6zzR1NTvVlCl6UCPqPQiIcQajXPNvg='; style-src 'sha256-W6xwxZIHge2m8BXx2vchyheNsKJtXzKolqIrTQjUBAA='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/9x4EuMRVwa/V/7vw/fQmpD90F+JvA4K7m7ZjWjizT8='; style-src 'sha256-RwzuQpXXjIpOnt/0heWn7oiEPocA93dP1ZDG0hGb4Ys='; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Emergency Vault · Offline 1Password backup</title>
+<title>Emergency Vault · Offline 1Password viewer</title>
 <style>:root{color-scheme:light;--ink:#193b39;--muted:#637371;--green:#14685e;--paper:#f7f8f4;--line:#d9e1da;--soft:#eaf0e9;--white:#fff;--error:#9e302e}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,a,input,select,summary{ -webkit-tap-highlight-color:transparent}button{border:1px solid #bbccc2;border-radius:9px;padding:10px 16px;background:var(--white);color:var(--ink);cursor:pointer;font-weight:600}button:hover{background:var(--soft)}button:disabled{cursor:wait;opacity:.5}button.primary{background:var(--green);border-color:var(--green);color:white}button.primary:hover{background:#0b544c}button.quiet{border-color:transparent;background:transparent}button.full{width:100%;margin-top:24px}input,select{width:100%;padding:11px 12px;border:1px solid #bfcfc6;border-radius:8px;background:var(--white);color:var(--ink)}input[type=file]{font-size:14px;padding:13px}input[type=checkbox]{width:auto}input[type=file]::file-selector-button{border:0;border-radius:5px;padding:6px 12px;margin-right:12px;background:var(--soft);color:var(--ink)}label{display:block;font-size:14px;font-weight:600;margin:19px 0 7px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(32px,4.5vw,53px);line-height:1.12;letter-spacing:-1.7px;font-weight:600;margin-bottom:20px}h2{font-size:23px;letter-spacing:-.5px;margin-bottom:10px}h3{font-size:18px}p{margin-bottom:15px}.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--green);margin-bottom:18px}.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 4vw;border-bottom:1px solid var(--line);gap:20px}.brand{display:flex;align-items:center;gap:13px}.brand strong{font-size:18px}.brand .muted{display:block;font-size:12px}.brandmark{display:flex;align-items:center;justify-content:center;height:43px;width:43px;background:var(--green);color:white;border-radius:12px;font-size:15px;letter-spacing:1px}.header-actions{display:flex;gap:10px;align-items:center}.badge{font-size:12px;padding:5px 10px;background:var(--soft);border-radius:20px;white-space:nowrap}.badge::before{content:'●';font-size:9px;color:var(--green);margin-right:7px}main{max-width:1180px;margin:auto;padding:48px 32px 24px}.intro{max-width:660px;margin-bottom:34px}.lede{font-size:18px;color:var(--muted);max-width:570px}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:24px}.tabs button{border:0;border-radius:0;background:transparent;padding:13px 20px;border-bottom:3px solid transparent}.tabs button[aria-selected=true]{border-bottom-color:var(--green);color:var(--green)}.setup-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:60px;align-items:start}.card{padding:30px;background:var(--white);border:1px solid var(--line);border-radius:16px}.explain{padding:18px 10px}.explain ol{padding-left:22px;margin-top:24px}.explain li{margin:0 0 22px;padding-left:10px}.explain li::marker{color:var(--green);font-weight:600}.explain li span{display:block;color:var(--muted);font-size:14px}.aside-note{border-top:1px solid var(--line);padding-top:22px;font-size:14px}.aside-note p{color:var(--muted);margin-top:7px}.notice{padding:22px 26px;border-radius:12px;margin:24px 0;border:1px solid var(--line)}.error{color:var(--error);background:#fff0ed;border-color:#e7c1bb}.success{background:#edf5ec}.success button{margin:0 6px 14px 0}#status-wrap{margin:22px 0}#status{margin:8px 0}progress{width:100%;height:12px;accent-color:var(--green)}.vault-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}.vault-heading h1{font-size:34px}.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:20px}.tools label{margin-top:0}.explorer{display:grid;grid-template-columns:34% 66%;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:440px}.item-pane{padding:18px;border-right:1px solid var(--line);max-height:78vh;overflow:auto}.item-button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px;border-radius:8px;margin:3px 0;overflow-wrap:anywhere}.item-button span{display:block}.item-button .small{font-weight:400}.item-button[aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 var(--green)}.detail{padding:30px;overflow-wrap:anywhere;min-width:0}.empty{padding:45px 10px;text-align:center;color:var(--muted)}.detail h2{font-size:28px}.detail h3{margin-top:28px;padding-bottom:9px;border-bottom:1px solid var(--line)}.field{padding:12px 0;border-bottom:1px solid #eef1ec}.field-label{font-size:12px;color:var(--muted);margin-bottom:5px}.field-content{display:flex;gap:10px;align-items:flex-start}.field-value{flex:1;min-width:0;white-space:pre-wrap;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.field-content button{font-size:12px;padding:5px 9px;flex-shrink:0}.field-buttons{display:flex;gap:5px}.notes{white-space:pre-wrap;overflow-wrap:anywhere}.website{display:block;color:var(--green);margin:9px 0;overflow-wrap:anywhere}.compact{padding:20px 24px;margin-top:22px}.compact summary{font-weight:600;cursor:pointer}.compact>p{margin-top:14px}.file-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.file-row button{font-size:12px;padding:6px 10px}.check{display:flex;align-items:center;gap:10px}.raw{white-space:pre-wrap;font-size:12px;max-height:500px;overflow:auto}.otp{font-size:22px;letter-spacing:3px}.otp-remaining{font-size:12px;color:var(--muted)}footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}footer p{margin-bottom:7px}code{font-size:.9em}a{color:var(--green)}[hidden]{display:none!important}:focus-visible{outline:3px solid #d4a34b;outline-offset:3px}@media(max-width:760px){.topbar{padding:16px}.brand .muted,.badge{display:none}.header-actions{gap:2px}.header-actions button{font-size:12px;padding:8px}main{padding:30px 18px 20px}.setup-grid{grid-template-columns:1fr;gap:16px}.card{padding:22px}.explain{padding:8px}.tools{grid-template-columns:1fr 1fr}.search-wrap{grid-column:1/-1}.explorer{grid-template-columns:1fr}.item-pane{border-right:0;border-bottom:1px solid var(--line);max-height:280px}.detail{padding:22px}.vault-heading{align-items:flex-start;flex-direction:column}.field-content{flex-wrap:wrap}.field-value{flex-basis:65%}.intro{margin-bottom:26px}.tabs button{padding:12px 14px}}@media print{body>*{display:none!important}body::after{content:'Printing is disabled to avoid accidentally exposing vault data.';display:block;padding:30px}}
+
+.attachment-controls{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}.attachment-preview{margin:12px 0 22px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.attachment-preview img{display:block;max-width:100%;max-height:70vh;height:auto;margin:auto;object-fit:contain}.attachment-preview p{margin:0}@media(max-width:760px){.file-row{flex-wrap:wrap;gap:10px}.attachment-controls{width:100%}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="brandmark" aria-hidden="true">EV</span><div><strong>Emergency Vault</strong><span class="muted">An offline companion for your 1Password export</span></div></div>
-  <div class="header-actions"><span class="badge">Local processing</span><button id="save-viewer" class="quiet">Save this viewer</button><button id="lock" hidden>Lock vault</button></div>
+  <div class="header-actions"><span class="badge">Local processing</span><button id="close-export" hidden>Close export</button></div>
 </header>
 <main>
   <noscript><p class="notice error">This viewer needs JavaScript. Open the HTML file in a full browser; a file preview may not run it.</p></noscript>
   <p id="compatibility" class="notice error" hidden></p>
   <section id="welcome">
-    <div class="intro"><p class="eyebrow">KEEP A WAY BACK IN</p><h1>Your accounts.<br>Your backup. Your browser.</h1><p class="lede">Create an encrypted snapshot, then find what you need when you need it. Keep this HTML file and your backup together.</p></div>
-    <div class="tabs" role="tablist" aria-label="Choose a task"><button id="open-tab" role="tab" aria-selected="true" aria-controls="open-panel">Open a backup</button><button id="build-tab" role="tab" aria-selected="false" aria-controls="build-panel">Create a backup</button></div>
+    <div class="intro"><p class="eyebrow">YOUR BACKUP, WITHIN REACH</p><h1>Open your<br>1Password export.</h1><p class="lede">Find your accounts, copy saved details, and view attachments directly from your original backup.</p></div>
     <div class="setup-grid">
-      <section id="open-panel" class="card" role="tabpanel" aria-labelledby="open-tab">
-        <h2>Unlock your saved backup</h2><p class="muted">Select an encrypted <code>.vault</code> file created by this viewer.</p>
+      <section class="card" aria-labelledby="open-heading">
+        <h2 id="open-heading">Choose your backup</h2><p class="muted">Open the <code>.1pux</code> file exported by 1Password.</p>
         <form id="open-form">
-          <label for="backup-file">Encrypted backup</label><input id="backup-file" type="file" accept=".vault" required>
-          <label for="open-password">Backup passphrase</label><input id="open-password" type="password" autocomplete="off" spellcheck="false" required>
-          <button class="primary full" id="open-button" type="submit">Unlock backup</button>
-        </form>
-        <p class="small muted">There is no password reset. Use the passphrase you chose when creating this backup.</p>
-      </section>
-      <section id="build-panel" class="card" role="tabpanel" aria-labelledby="build-tab" hidden>
-        <h2>Create your emergency copy</h2><p class="muted">Choose your original <code>.1pux</code> export. It stays on this device.</p>
-        <form id="build-form">
           <label for="export-file">1Password export</label><input id="export-file" type="file" accept=".1pux" required>
-          <label for="build-password">New backup passphrase</label><input id="build-password" type="password" minlength="16" autocomplete="new-password" spellcheck="false" required aria-describedby="passphrase-help">
-          <p id="passphrase-help" class="small muted">At least 16 characters. Use a long, unique passphrase and keep a copy somewhere you can reach without 1Password.</p>
-          <label for="confirm-password">Repeat passphrase</label><input id="confirm-password" type="password" minlength="16" autocomplete="new-password" spellcheck="false" required>
-          <button class="primary full" id="build-button" type="submit">Create encrypted backup</button>
+          <button class="primary full" id="open-button" type="submit">Open export</button>
         </form>
-        <p class="small muted">The original export is preserved byte for byte inside the encrypted file. This does not modify your 1Password account.</p>
+        <p class="small muted">Your file stays on this device. The viewer reads it without changing it.</p>
       </section>
-      <aside class="explain"><h3>A backup you can carry</h3><ol><li><strong>Keep two files.</strong><span>This viewer and your encrypted backup.</span></li><li><strong>Open it offline.</strong><span>No account, server, or installation is needed on a compatible browser.</span></li><li><strong>Practice once.</strong><span>Test searches, passwords, and an attachment before you need them.</span></li></ol><div class="aside-note"><strong>Using a phone or tablet?</strong><p>Test the exact opening process first. A file preview may not run this app. Desktop Safari, Chrome, Firefox, and Edge are the intended targets; mobile compatibility is not guaranteed.</p></div></aside>
+      <aside class="explain"><h3>Ready when you need it</h3><ol><li><strong>Keep two files.</strong><span>This HTML viewer and your original .1pux export.</span></li><li><strong>Open it offline.</strong><span>Choose your export in a compatible browser.</span></li><li><strong>Find what you need.</strong><span>Search your items and view their attached images.</span></li></ol><div class="aside-note"><strong>Using a phone or tablet?</strong><p>Test the opening process first. A file preview may not run this app. A full desktop browser is the intended target.</p></div></aside>
     </div>
   </section>
   <div id="status-wrap" hidden><progress id="progress" max="1" value="0" hidden></progress><p id="status" role="status" aria-live="polite"></p></div>
-  <section id="created" class="notice success" hidden><h2>Your encrypted backup is ready</h2><p id="created-summary"></p><button id="download-backup" class="primary">Save encrypted backup</button><button id="open-created">Open this backup</button><p class="small">Save the backup outside this source repository. Keep another copy in a separate location. The original .1pux is still unencrypted; remove that working copy after verifying your backup, accounting for any synced or historical copies.</p></section>
   <section id="workspace" hidden>
-    <div class="vault-heading"><div><p class="eyebrow">EMERGENCY SNAPSHOT</p><h1>Your vault, within reach.</h1><p id="snapshot" class="muted"></p></div><button id="verify">Verify all backup blocks</button></div>
+    <div class="vault-heading"><div><p class="eyebrow">YOUR 1PASSWORD EXPORT</p><h1>Your vault, within reach.</h1><p id="snapshot" class="muted"></p></div></div>
     <div class="tools"><div class="search-wrap"><label for="search">Find an account</label><input id="search" type="search" placeholder="Search titles, usernames, sites, tags, notes…" autocomplete="off" spellcheck="false"></div><div><label for="vault-filter">Vault</label><select id="vault-filter"><option value="">All vaults</option></select></div><div><label for="state-filter">Items</label><select id="state-filter"><option value="active">Active</option><option value="all">All, including archived</option><option value="archived">Archived</option></select></div></div>
     <div class="explorer"><section class="item-pane" aria-label="Search results"><p id="result-count" class="small muted"></p><div id="item-list"></div><button id="more" hidden>Show more results</button></section><article id="detail" class="detail"><div class="empty"><h2>Select an item</h2><p>Its saved details will appear here.</p></div></article></div>
-    <details id="file-browser" class="card compact"><summary>All exported files and attachments</summary><p class="small muted">Includes custom icons and files not linked to an item. Files are decrypted only when downloaded.</p><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="Filter filenames" autocomplete="off"><div id="file-list"></div><button id="file-more" hidden>Show more files</button></details>
-    <details class="card compact"><summary>Restore the original 1Password export</summary><p>Downloads the exact original <code>.1pux</code> file for import into a compatible password manager. This decrypted download contains your secrets.</p><label class="check"><input id="restore-confirm" type="checkbox"> I understand that the downloaded .1pux will be unencrypted.</label><button id="restore" disabled>Download original export</button></details>
-    <p class="small muted">Locks after 5 minutes without interaction, or after 30 seconds hidden. A lock cannot erase clipboard history or files you downloaded. Close the tab when finished.</p>
+    <details id="file-browser" class="card compact"><summary>All exported files and attachments</summary><p class="small muted">Includes custom icons and files not linked to an item. Choose Show image to preview an image here, or Download to save a file.</p><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="Filter filenames" autocomplete="off"><div id="file-list"></div><button id="file-more" hidden>Show more files</button></details>
+    <p class="small muted">Choose Close export when finished to clear this page.</p>
   </section>
-  <footer><p>Independent emergency viewer · Not affiliated with 1Password · Version 1.0.0</p><p>No automatic uploads, analytics, remote scripts, or browser storage. Opening a website link leaves this viewer. Passkeys are not included in desktop 1PUX exports.</p><p>This project has not received an independent security audit. Keep a verified backup and recovery methods for your important accounts.</p></footer>
+  <footer><p>Independent offline viewer · Not affiliated with 1Password · Version 2.0.0</p><p>No uploads, analytics, remote scripts, or browser storage. Opening a website link leaves this viewer.</p></footer>
 </main>
 <script>'use strict';
 (()=>{
 /* Browser and Node-compatible core. No network or storage APIs. */
-const FORMAT = Object.freeze({magic: '1PVLT001', headerSize: 64,
-  iterations: 600000, chunkSize: 4 * 1024 * 1024,
-  maxSource: 2 * 1024 ** 3, maxIndex: 64 * 1024 ** 2});
-const enc = new TextEncoder();
+const LIMITS = Object.freeze({maxSource:2*1024**3,maxDirectory:64*1024**2,
+  maxMetadata:32*1024**2,maxAttachment:256*1024**2});
 const dec = new TextDecoder('utf-8', {fatal: true});
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
-const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
 const concat = (...parts) => { const b = new Uint8Array(parts.reduce((n,p) => n + p.length, 0)); let o = 0; for (const p of parts) { b.set(p,o); o += p.length; } return b; };
 const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
 async function bytes(blob, start, end) {
@@ -75,6 +59,12 @@ async function bytes(blob, start, end) {
   return b;
 }
 function safeName(name) { return String(name || 'download').replace(/[\\/\x00-\x1f\x7f]/g, '_').slice(0, 180) || 'download'; }
+function attachmentName(entry) {
+  const name=entry.name.split('/').pop().replace(/^[^/]+?_{2,3}/,'');
+  if(!(entry.duplicateCount>1))return safeName(name);
+  const suffix=` (entry ${entry.duplicateIndex} of ${entry.duplicateCount})`,dot=name.lastIndexOf('.');
+  return safeName(dot>0?name.slice(0,dot)+suffix+name.slice(dot):name+suffix);
+}
 function safeURL(value) {
   try { const u = new URL(String(value)); return ['https:', 'http:'].includes(u.protocol) ? u.href : null; }
   catch { return null; }
@@ -88,7 +78,7 @@ function crc32(b) { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) 
 
 // Only read the ZIP directory and requested entries; never inflate all attachments.
 async function readZipDirectory(blob) {
-  assert(blob.size >= 22 && blob.size <= FORMAT.maxSource, 'Choose a valid 1PUX file no larger than 2 GiB.');
+  assert(blob.size >= 22 && blob.size <= LIMITS.maxSource, 'Choose a valid 1PUX file no larger than 2 GiB.');
   const tailStart = Math.max(0, blob.size - 65557);
   const tail = await bytes(blob, tailStart, blob.size), tv = view(tail);
   let e = -1;
@@ -99,9 +89,9 @@ async function readZipDirectory(blob) {
   assert(tv.getUint16(e + 4, true) === 0 && tv.getUint16(e + 6, true) === 0, 'Split ZIP archives are not supported.');
   const count = tv.getUint16(e + 10, true), size = tv.getUint32(e + 12, true), start = tv.getUint32(e + 16, true);
   assert(count !== 65535 && size !== 0xffffffff && start !== 0xffffffff, 'ZIP64 archives are not supported in this version.');
-  assert(count === tv.getUint16(e + 8, true) && size <= FORMAT.maxIndex && start + size <= tailStart + e, 'Invalid ZIP directory.');
+  assert(count === tv.getUint16(e + 8, true) && size <= LIMITS.maxDirectory && start + size <= tailStart + e, 'Invalid ZIP directory.');
   const directory = await bytes(blob, start, start + size), dv = view(directory);
-  const entries = [], names = new Set(); let p = 0;
+  const entries = [], names = new Map(); let p = 0;
   for (let i = 0; i < count; i++) {
     assert(p + 46 <= directory.length && dv.getUint32(p, true) === 0x02014b50, 'Invalid ZIP entry.');
     const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
@@ -112,18 +102,29 @@ async function readZipDirectory(blob) {
     assert(!(flags & 1) && !(flags & 64) && [0, 8].includes(method), 'Unsupported ZIP encryption or compression.');
     assert(compressed !== 0xffffffff && uncompressed !== 0xffffffff && offset !== 0xffffffff && dv.getUint16(p + 34, true) === 0, 'ZIP64 or split entries are not supported.');
     const name = dec.decode(directory.subarray(p + 46, p + 46 + nl));
-    assert(!name.includes('\0') && !names.has(name), 'Duplicate or invalid ZIP entry name.'); names.add(name);
+    assert(name.length>0 && !name.includes('\0'), 'Invalid ZIP entry name: empty names and null characters are not supported.');
+    const occurrence=(names.get(name)||0)+1;
+    assert(occurrence===1 || !['export.data','export.attributes'].includes(name), 'Duplicate 1Password account-data file: this export is ambiguous.');
+    names.set(name,occurrence);
     assert(offset + 30 <= start, 'Invalid ZIP entry offset.');
     entries.push({name, method, flags, compressed, uncompressed, offset, crc: dv.getUint32(p + 16, true)});
     p += 46 + nl + xl + cl;
   }
   assert(p === directory.length, 'Unexpected ZIP directory data.');
   assert(names.has('export.data') && names.has('export.attributes'), 'This archive does not contain a 1Password export.');
+  // Filenames do not uniquely identify ZIP entries. Keep each attachment's own
+  // local-header offset, even if names or contents repeat. Never choose one copy
+  // silently; the index and original archive retain every occurrence.
+  const occurrences=new Map();
+  for(const entry of entries)if(names.get(entry.name)>1){
+    const index=(occurrences.get(entry.name)||0)+1;occurrences.set(entry.name,index);
+    entry.duplicateIndex=index;entry.duplicateCount=names.get(entry.name);
+  }
   return entries;
 }
 
-async function extractEntry(read, entry, sourceSize, limit = 256 * 1024 ** 2) {
-  assert(entry && Number.isSafeInteger(entry.offset) && entry.offset >= 0 && entry.uncompressed <= limit, 'Attachment is too large to open here, or its entry is invalid. Restore the original export instead.');
+async function extractEntry(read, entry, sourceSize, limit = LIMITS.maxAttachment) {
+  assert(entry && Number.isSafeInteger(entry.offset) && entry.offset >= 0 && entry.uncompressed <= limit, 'Attachment is too large to open here, or its entry is invalid. Open the original export with another compatible app.');
   const h = await read(entry.offset, entry.offset + 30), v = view(h);
   assert(v.getUint32(0, true) === 0x04034b50 && v.getUint16(8, true) === entry.method, 'Invalid ZIP local header.');
   assert(!(v.getUint16(6, true) & 1), 'Encrypted ZIP entries are unsupported.');
@@ -175,94 +176,32 @@ function flattenItems(data) {
 
 async function inspectExport(file) {
   const entries = await readZipDirectory(file), read = (s,e) => bytes(file,s,e);
-  const exportData = JSON.parse(dec.decode(await extractEntry(read, entries.find(e=>e.name==='export.data'), file.size, FORMAT.maxIndex / 2)));
+  const exportData = JSON.parse(dec.decode(await extractEntry(read, entries.find(e=>e.name==='export.data'), file.size, LIMITS.maxMetadata)));
   const attributes = JSON.parse(dec.decode(await extractEntry(read, entries.find(e=>e.name==='export.attributes'), file.size, 1024 ** 2)));
-  assert(attributes.version === 3, 'This builder supports 1PUX format version 3.');
+  assert(attributes.version === 3, 'This viewer supports 1PUX format version 3.');
   const items = flattenItems(exportData);
   return {exportData, attributes, entries, itemCount: items.length,
     fileCount: entries.filter(e=>e.name.startsWith('files/') && !e.name.endsWith('/')).length};
 }
 
-async function keyFromPassword(password, salt, iterations) {
-  const encoded = enc.encode(password);
-  try {
-    const material = await crypto.subtle.importKey('raw', encoded, 'PBKDF2', false, ['deriveKey']);
-    return await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations}, material,
-      {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
-  } finally { encoded.fill(0); }
-}
-function params(header, record) {
-  const iv = new Uint8Array(12); iv.set(header.subarray(48,56)); new DataView(iv.buffer).setUint32(8,record,false);
-  return {name:'AES-GCM', iv, additionalData: concat(header,u32(record)), tagLength:128};
-}
-async function buildBackup(file, password, progress = ()=>{}, inspection) {
-  assert(typeof password === 'string' && password.length >= 16, 'Use at least 16 characters; a long, unique passphrase is best.');
-  const scanned = inspection || await inspectExport(file);
-  const index = {version:1, createdAt: new Date().toISOString(), sourceName:safeName(file.name || 'backup.1pux'),
-    attributes:scanned.attributes, exportData:scanned.exportData, entries:scanned.entries};
-  const indexBytes = enc.encode(JSON.stringify(index));
-  assert(indexBytes.length + 16 <= FORMAT.maxIndex, 'The searchable index exceeds this version’s 64 MiB limit.');
-  const header = new Uint8Array(FORMAT.headerSize), h = view(header);
-  header.set(enc.encode(FORMAT.magic)); h.setUint32(8,FORMAT.iterations,true); h.setUint32(12,FORMAT.chunkSize,true);
-  h.setBigUint64(16,BigInt(file.size),true); h.setUint32(24,indexBytes.length+16,true);
-  const count = Math.ceil(file.size/FORMAT.chunkSize); h.setUint32(28,count,true);
-  crypto.getRandomValues(header.subarray(32,48)); crypto.getRandomValues(header.subarray(48,56));
-  progress(0,'Deriving encryption key…');
-  const key = await keyFromPassword(password,header.subarray(32,48),FORMAT.iterations);
-  const parts = [header];
-  try { parts.push(await crypto.subtle.encrypt(params(header,0),key,indexBytes)); }
-  finally { indexBytes.fill(0); }
-  for (let i=0;i<count;i++) {
-    const plain = await bytes(file,i*FORMAT.chunkSize,Math.min(file.size,(i+1)*FORMAT.chunkSize));
-    try { parts.push(await crypto.subtle.encrypt(params(header,i+1),key,plain)); }
-    finally { plain.fill(0); }
-    progress((i+1)/count,`Encrypting original export: ${i+1} of ${count} blocks`);
-  }
-  return new Blob(parts,{type:'application/octet-stream'});
-}
-
-async function openBackup(file,password) {
-  const header = await bytes(file,0,FORMAT.headerSize), h = view(header);
-  assert(dec.decode(header.subarray(0,8)) === FORMAT.magic, 'Not a supported emergency backup file.');
-  assert(h.getUint32(8,true) === FORMAT.iterations && h.getUint32(12,true) === FORMAT.chunkSize && header.subarray(56).every(b=>b===0), 'Unsupported or damaged backup header.');
-  const originalSize = Number(h.getBigUint64(16,true)), indexSize=h.getUint32(24,true), count=h.getUint32(28,true);
-  assert(Number.isSafeInteger(originalSize) && originalSize >= 22 && originalSize <= FORMAT.maxSource && indexSize >= 16 && indexSize <= FORMAT.maxIndex, 'Invalid backup sizes.');
-  assert(count===Math.ceil(originalSize/FORMAT.chunkSize) && file.size===64+indexSize+originalSize+16*count, 'Backup is incomplete or has unexpected extra data.');
-  const key=await keyFromPassword(password,header.subarray(32,48),FORMAT.iterations); let plain;
-  try { plain=new Uint8Array(await crypto.subtle.decrypt(params(header,0),key,await bytes(file,64,64+indexSize))); }
-  catch { throw new Error('Unable to unlock. Check your passphrase; the backup may also be damaged.'); }
-  let index;
-  try { index=JSON.parse(dec.decode(plain)); } finally { plain.fill(0); }
-  assert(index.version===1 && Array.isArray(index.entries), 'Unsupported backup index.');
-  flattenItems(index.exportData);
-  let activeKey=key, active=true;
-  const check=()=>assert(active,'The backup has been locked.');
-  const chunk=async n=>{
-    check(); const start=64+indexSize+n*(FORMAT.chunkSize+16);
-    const length=Math.min(FORMAT.chunkSize,originalSize-n*FORMAT.chunkSize)+16;
-    let b;
-    try { b=new Uint8Array(await crypto.subtle.decrypt(params(header,n+1),activeKey,await bytes(file,start,start+length))); }
-    catch { throw new Error('Backup block failed authentication. The file may be damaged.'); }
-    if(!active) { b.fill(0); check(); } return b;
-  };
+async function openExport(file) {
+  assert(!/\.vault$/i.test(file.name||''),'Choose your original .1pux export.');
+  let source=file,index=await inspectExport(file),active=true;
+  const originalSize=file.size;
+  index.sourceName=file.name||'backup.1pux';
+  const check=()=>assert(active,'The export has been closed.');
   const read=async(start,end)=>{
-    check(); assert(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>=start&&end<=originalSize,'Invalid archive range.');
-    const out=new Uint8Array(end-start);
-    for(let n=Math.floor(start/FORMAT.chunkSize);n<Math.ceil(end/FORMAT.chunkSize);n++) {
-      const b=await chunk(n), left=Math.max(start,n*FORMAT.chunkSize), right=Math.min(end,(n+1)*FORMAT.chunkSize);
-      out.set(b.subarray(left-n*FORMAT.chunkSize,right-n*FORMAT.chunkSize),left-start); b.fill(0);
-    }
-    check(); return out;
+    check();const content=await bytes(source,start,end);
+    if(!active){content.fill(0);check();}
+    return content;
   };
-  return {index, originalSize, read,
-    async attachment(entry) { check(); const b=await extractEntry(read,entry,originalSize); check(); return b; },
-    async restore(progress=()=>{}) {
-      check(); const parts=[];
-      for(let n=0;n<count;n++) { const b=await chunk(n); parts.push(new Blob([b])); b.fill(0); progress((n+1)/count); }
-      check(); return new Blob(parts,{type:'application/octet-stream'});
+  return {index,originalSize,read,
+    async attachment(entry){
+      check();const content=await extractEntry(read,entry,originalSize);
+      if(!active){content.fill(0);check();}
+      return content;
     },
-    async verify(progress=()=>{}) { for(let n=0;n<count;n++) { const b=await chunk(n); b.fill(0); progress((n+1)/count); } check(); },
-    lock() { active=false; activeKey=null; this.index=null; index=null; }
+    close(){active=false;source=null;file=null;index=null;this.index=null;}
   };
 }
 
@@ -286,7 +225,9 @@ function itemAttachments(item,entries) {
   const refs=[];
   const visit=o=> { if(!o||typeof o!=='object')return; if(typeof o.documentId==='string')refs.push(o.documentId); if(typeof o.documentID==='string')refs.push(o.documentID); for(const v of Object.values(o))if(typeof v==='object')visit(v); };
   visit(item.details);
-  return entries.filter(e=>!e.name.endsWith('/')&&refs.some(id=>e.name===`files/${id}`||e.name.startsWith(`files/${id}___`)));
+  // Exports use both ID__filename and ID___filename. Match the complete ID
+  // plus delimiter so similarly named files cannot attach to the wrong item.
+  return entries.filter(e=>!e.name.endsWith('/')&&refs.some(id=>id&&(e.name===`files/${id}`||e.name.startsWith(`files/${id}__`))));
 }
 function base32(input) {
   const s=input.toUpperCase().replace(/[\s-]/g,'').replace(/=+$/,'');
@@ -296,6 +237,7 @@ function base32(input) {
   return new Uint8Array(out);
 }
 async function totp(input,time=Date.now()) {
+  assert(globalThis.crypto?.subtle,'Authenticator codes are unavailable in this browser.');
   let secret=input,algorithm='SHA1',digits=6,period=30;
   if(input.startsWith('otpauth://')) {
     const u=new URL(input); assert(u.hostname==='totp','Only time-based authenticator codes are supported.');
@@ -311,12 +253,57 @@ async function totp(input,time=Date.now()) {
   return {code:String(n).padStart(digits,'0'),remaining:period-Math.floor(time/1000)%period};
 }
 
+// Only raster images are embedded. Other attachments remain downloads.
+function imageMimeType(name) {
+  const extension=String(name).toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
+  const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',
+    webp:'image/webp',bmp:'image/bmp',avif:'image/avif',ico:'image/x-icon',
+    heic:'image/heic',heif:'image/heif',tif:'image/tiff',tiff:'image/tiff'};
+  return Object.hasOwn(types,extension)?types[extension]:null;
+}
+
+function createImagePreview({host,entry,session,isCurrent,label}) {
+  const type=imageMimeType(entry.name);
+  if(!type)throw new Error('This attachment does not support an image preview.');
+  const doc=host.ownerDocument,status=doc.createElement('p'),image=doc.createElement('img');
+  status.textContent='Loading image…';status.className='small muted';status.setAttribute('role','status');
+  image.alt=label||'Attachment preview';image.hidden=true;image.decoding='async';
+  host.replaceChildren(status,image);
+  let disposed=false,url=null;
+  const live=()=>!disposed&&isCurrent()&&host.isConnected;
+  function release(){
+    image.onload=null;image.onerror=null;image.removeAttribute('src');
+    if(url){URL.revokeObjectURL(url);url=null;}
+  }
+  function dispose(){disposed=true;release();host.replaceChildren();}
+  function unavailable(){
+    release();image.hidden=true;status.hidden=false;
+    status.textContent='This image could not be displayed. Use Download to open it in another app.';
+  }
+  const ready=(async()=>{
+    let content;
+    try{
+      content=await session.attachment(entry);
+      if(!live())return;
+      url=URL.createObjectURL(new Blob([content],{type}));
+      image.onload=()=>{if(!live()){dispose();return;}status.hidden=true;image.hidden=false;};
+      image.onerror=()=>{if(live())unavailable();else dispose();};
+      image.src=url;
+    }catch{if(live())unavailable();}
+    finally{content?.fill(0);}
+  })();
+  return {dispose,ready};
+}
+
 const $ = id => document.getElementById(id);
-const viewerSource = '<!doctype html>\n' + document.documentElement.outerHTML;
 let session=null, items=[], selectedId=null, busy=false, operation=0, resultLimit=100, fileLimit=100;
-let generated=null, generatedName='', lastActivity=Date.now(), hiddenAt=0, detailGeneration=0;
+let detailGeneration=0;
 let otpTimer=null;
 const blobURLs=new Set();
+const imagePreviews=new Map();
+function clearImagePreviews(root){
+  for(const [host,preview] of imagePreviews)if(!root||root.contains(host)){preview.dispose();imagePreviews.delete(host);}
+}
 const show=(id,visible)=>{$(id).hidden=!visible;};
 const formatSize=n=>n>=1024**2?`${(n/1024**2).toFixed(1)} MiB`:`${(n/1024).toFixed(1)} KiB`;
 function message(text,isError=false,fraction) {
@@ -331,46 +318,17 @@ function download(blob,name) {
 }
 function setBusy(value) {
   busy=value;
-  for(const id of ['open-button','build-button','open-tab','build-tab','open-created','export-file','backup-file'])$(id).disabled=value;
+  for(const id of ['open-button','export-file'])$(id).disabled=value;
 }
-function tab(build) {
-  show('build-panel',build);show('open-panel',!build);
-  $('build-tab').setAttribute('aria-selected',String(build));$('open-tab').setAttribute('aria-selected',String(!build));
-  $('open-password').value='';$('build-password').value='';$('confirm-password').value='';
-}
-$('open-tab').onclick=()=>tab(false);$('build-tab').onclick=()=>tab(true);
-$('save-viewer').onclick=()=>download(new Blob([viewerSource],{type:'text/html'}),'emergency-viewer.html');
-for(const id of ['open-tab','build-tab'])$(id).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(!busy){tab(id==='open-tab');$(id==='open-tab'?'build-tab':'open-tab').focus();}}});
-
-$('build-form').addEventListener('submit',async e=>{
-  e.preventDefault();if(busy)return;
-  const file=$('export-file').files[0];let password=$('build-password').value;
-  if(!file)return;
-  if(password!==$('confirm-password').value){message('The passphrases do not match.',true);return;}
-  if(password.length<16){message('Use a passphrase with at least 16 characters.',true);return;}
-  generated=null;show('created',false);setBusy(true);message('Reading the export index…',false,0);
-  try {
-    const inspected=await inspectExport(file);
-    const count=inspected.itemCount,files=inspected.fileCount;
-    const result=await buildBackup(file,password,(p,t)=>message(t,false,p),inspected);
-    message('Checking the encrypted backup…',false,0);
-    const check=await openBackup(result,password);
-    try {await check.verify(p=>message('Verifying every encrypted block…',false,p));}finally{check.lock();}
-    generated=result;generatedName=`emergency-backup-${new Date().toISOString().slice(0,10)}.vault`;$('backup-file').required=false;
-    $('created-summary').textContent=`${count.toLocaleString()} items · ${files.toLocaleString()} exported files · ${formatSize(result.size)}. All encrypted blocks verified. Save both the backup and this viewer.`;
-    show('created',true);message('Backup created and verified. Save it using the button below.');
-  } catch(err) {message(err.message||'Could not create the backup.',true);}
-  finally {password='';$('build-password').value='';$('confirm-password').value='';$('export-file').value='';setBusy(false);}
-});
-$('download-backup').onclick=()=>{if(generated)download(generated,generatedName);};
-$('open-created').onclick=()=>{tab(false);$('backup-file').value='';message('Enter your backup passphrase to open the newly created backup.');$('open-password').focus();};
 
 $('open-form').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
-  const file=$('backup-file').files[0]||generated; if(!file){message('Choose an encrypted .vault backup first.',true);return;}
-  let password=$('open-password').value;setBusy(true);message('Unlocking the searchable index…');
+  const file=$('export-file').files[0];if(!file){message('Choose a .1pux export first.',true);return;}
+  const op=++operation;setBusy(true);message('Reading your 1Password export…');
   try {
-    session=await openBackup(file,password);lastActivity=Date.now();hiddenAt=document.hidden?Date.now():0;
+    const opened=await openExport(file);
+    if(op!==operation){opened.close();return;}
+    session=opened;
     items=flattenItems(session.index.exportData).map(row=>{
       const item=row.item, fields=itemFields(item);
       const searchable=fields.filter(f=>!f.secret).map(f=>f.value).join(' ');
@@ -380,32 +338,27 @@ $('open-form').addEventListener('submit',async e=>{
     const filter=$('vault-filter');filter.replaceChildren(new Option('All vaults',''));const seen=new Set();
     for(const row of items)if(!seen.has(row.vaultId)){seen.add(row.vaultId);filter.add(new Option(`${row.account} / ${row.vault}`,row.vaultId));}
     const stamp=session.index.attributes?.createdAt;
-    const date=Number.isFinite(stamp)?new Date(stamp*1000):new Date(session.index.createdAt);
-    $('snapshot').textContent=`Export: ${Number.isNaN(date.getTime())?'unknown date':date.toLocaleString()} · ${items.length.toLocaleString()} items · Original export ${formatSize(session.originalSize)}`;
+    const date=Number.isFinite(stamp)?new Date(stamp*1000):null;
+    $('snapshot').textContent=`Export: ${!date||Number.isNaN(date.getTime())?'unknown date':date.toLocaleString()} · ${items.length.toLocaleString()} items · Original export ${formatSize(session.originalSize)}`;
     $('search').value='';$('state-filter').value='active';$('file-search').value='';resultLimit=100;fileLimit=100;
-    show('welcome',false);show('created',false);show('workspace',true);show('lock',true);show('status-wrap',false);
+    show('welcome',false);show('workspace',true);show('close-export',true);show('status-wrap',false);
     renderItems();renderFiles();$('search').focus();
-  } catch(err){if(session){session.lock();session=null;}message(err.message||'Could not unlock the backup.',true);}
-  finally{password='';$('open-password').value='';$('backup-file').value='';setBusy(false);}
+  } catch(err){if(op===operation){closeExport();message(err.message||'Could not open the export.',true);}}
+  finally{if(op===operation){$('export-file').value='';setBusy(false);}}
 });
 
-function lockVault(note='Vault locked.') {
-  operation++;detailGeneration++;clearInterval(otpTimer);otpTimer=null;$('backup-file').required=true;
-  if(session)session.lock();session=null;items=[];selectedId=null;generated=null;
+function closeExport(note='Export closed.') {
+  operation++;detailGeneration++;clearInterval(otpTimer);otpTimer=null;
+  clearImagePreviews();
+  if(session)session.close();session=null;items=[];selectedId=null;
   for(const url of blobURLs)URL.revokeObjectURL(url);blobURLs.clear();
   $('item-list').replaceChildren();$('detail').replaceChildren();$('file-list').replaceChildren();$('vault-filter').replaceChildren(new Option('All vaults',''));
-  $('search').value='';$('file-search').value='';$('snapshot').textContent='';$('result-count').textContent='';$('created-summary').textContent='';
-  $('restore-confirm').checked=false;$('restore').disabled=true;$('file-browser').open=false;
-  show('workspace',false);show('lock',false);show('welcome',true);show('created',false);tab(false);setBusy(false);message(note);
+  $('search').value='';$('file-search').value='';$('snapshot').textContent='';$('result-count').textContent='';$('export-file').value='';
+  $('file-browser').open=false;
+  show('workspace',false);show('close-export',false);show('welcome',true);setBusy(false);message(note);
 }
-$('lock').onclick=()=>lockVault();
-for(const event of ['pointerdown','keydown','input','scroll'])document.addEventListener(event,()=>{lastActivity=Date.now();},{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)hiddenAt=Date.now();
-  else{if(session&&hiddenAt&&Date.now()-hiddenAt>=30000)lockVault('Vault locked after the page was hidden.');hiddenAt=0;}
-});
-setInterval(()=>{if(session&&(Date.now()-lastActivity>=300000||(hiddenAt&&Date.now()-hiddenAt>=30000)))lockVault('Vault locked automatically.');},1000);
-window.addEventListener('pagehide',()=>{if(session)lockVault();});
+$('close-export').onclick=()=>closeExport();
+window.addEventListener('pagehide',()=>closeExport());
 
 async function copy(value,b) {
   const label=b.textContent;
@@ -440,6 +393,7 @@ function addField(parent,field) {
 }
 function selectItem(row) {
   if(!session)return;selectedId=row.id;const gen=++detailGeneration;clearInterval(otpTimer);otpTimer=null;renderItems();
+  clearImagePreviews($('detail'));
   const d=$('detail');d.replaceChildren(node('p',`${row.account} / ${row.vault}`,'small muted'),node('h2',row.title));
   const item=row.item,detail=item.details||{};
   const urls=[item.overview?.url,...(item.overview?.urls||[]).map(u=>u.url)];
@@ -457,18 +411,30 @@ function selectItem(row) {
   otpTimer=setInterval(updateCodes,1000);
   if(detail.notesPlain){d.append(node('h3','Notes'),node('p',detail.notesPlain,'notes'));d.append(button('Copy notes',e=>copy(detail.notesPlain,e.currentTarget)));}
   const attachments=itemAttachments(item,session.index.entries);
-  if(attachments.length){d.append(node('h3','Attachments'));for(const entry of attachments)d.append(fileRow(entry));}
+  if(attachments.length){d.append(node('h3','Attachments'));for(const entry of attachments)d.append(fileRow(entry,true));}
   if(detail.passwordHistory?.length){const history=node('details');history.append(node('summary',`${detail.passwordHistory.length} previous passwords`));for(const h of detail.passwordHistory)addField(history,{label:h.time?new Date(h.time*1000).toLocaleString():'Previous password',value:String(h.value??''),secret:true});d.append(node('h3','Password history'),history);}
   const raw=node('details');raw.append(node('summary','All exported fields (includes secrets)'));
   raw.addEventListener('toggle',()=>{if(raw.open){if(!raw.querySelector('pre'))raw.append(node('pre',JSON.stringify(item,null,2),'raw'));}else raw.querySelector('pre')?.remove();});d.append(node('h3','Original item data'),raw);
 }
-function fileRow(entry){
-  const row=node('div',undefined,'file-row');row.append(node('span',`${entry.name.replace(/^files\//,'').replace(/^[^/]+___/,'')} · ${formatSize(entry.uncompressed)}`));
-  row.append(button('Download',e=>runSessionAction(e.currentTarget,async s=>{
-    const content=await s.attachment(entry);return ()=>{download(new Blob([content],{type:'application/octet-stream'}),entry.name.split('/').pop().replace(/^[^/]+___/,''));content.fill(0);};
-  },'Attachment decrypted. Its downloaded copy is unencrypted.')));return row;
+function fileRow(entry,autoPreview=false){
+  const card=node('div',undefined,'attachment'),row=node('div',undefined,'file-row'),controls=node('div',undefined,'attachment-controls');
+  row.append(node('span',`${attachmentName(entry)} · ${formatSize(entry.uncompressed)}`),controls);card.append(row);
+  if(imageMimeType(entry.name)){
+    let host=null;
+    const toggle=button('Show image',()=>{if(host){clearImagePreviews(host);host.remove();host=null;toggle.textContent='Show image';}else showImage();});
+    function showImage(){
+      if(!session)return;const s=session;
+      host=node('div',undefined,'attachment-preview');card.append(host);toggle.textContent='Hide image';
+      imagePreviews.set(host,createImagePreview({host,entry,session:s,isCurrent:()=>session===s,label:attachmentName(entry)}));
+    }
+    controls.append(toggle);if(autoPreview)showImage();
+  }
+  controls.append(button('Download',e=>runSessionAction(e.currentTarget,async s=>{
+    const content=await s.attachment(entry);return ()=>{download(new Blob([content],{type:'application/octet-stream'}),attachmentName(entry));content.fill(0);};
+  },'Attachment downloaded.')));return card;
 }
-function renderFiles(){if(!session)return;const q=$('file-search').value.toLowerCase();const entries=session.index.entries.filter(e=>e.name.startsWith('files/')&&!e.name.endsWith('/')&&e.name.toLowerCase().includes(q));$('file-list').replaceChildren(...entries.slice(0,fileLimit).map(fileRow));show('file-more',entries.length>fileLimit);}
+function renderFiles(){if(!session)return;clearImagePreviews($('file-list'));const q=$('file-search').value.toLowerCase();const entries=session.index.entries.filter(e=>e.name.startsWith('files/')&&!e.name.endsWith('/')&&e.name.toLowerCase().includes(q));$('file-list').replaceChildren(...entries.slice(0,fileLimit).map(entry=>fileRow(entry)));show('file-more',entries.length>fileLimit);}
+$('file-browser').addEventListener('toggle',()=>{if(!$('file-browser').open){clearImagePreviews($('file-list'));renderFiles();}});
 $('file-search').oninput=()=>{fileLimit=100;renderFiles();};$('file-more').onclick=()=>{fileLimit+=100;renderFiles();};
 async function runSessionAction(b,fn,success) {
   if(!session||busy)return;const s=session,op=operation;b.disabled=true;setBusy(true);message('Working…',false,0);
@@ -476,11 +442,7 @@ async function runSessionAction(b,fn,success) {
   catch(err){if(session===s&&op===operation)message(err.message||'Operation failed.',true);}
   finally{b.disabled=false;if(op===operation)setBusy(false);}
 }
-$('verify').onclick=e=>runSessionAction(e.currentTarget,async s=>{await s.verify(p=>{if(session===s)message('Verifying encrypted blocks…',false,p);});},'Every encrypted block passed authentication.');
-$('restore-confirm').onchange=()=>{$('restore').disabled=!$('restore-confirm').checked;};
-$('restore').onclick=e=>{if(!$('restore-confirm').checked)return;runSessionAction(e.currentTarget,async s=>{const name=s.index.sourceName,blob=await s.restore(p=>{if(session===s)message('Restoring original export…',false,p);});return()=>download(blob,name);},'Original export downloaded. This copy is unencrypted.');};
-
-if(!globalThis.crypto?.subtle||!globalThis.Blob?.prototype?.slice){$('compatibility').textContent='This environment cannot run the encrypted viewer. Open the file in a current full browser with Web Crypto support.';show('compatibility',true);$('open-button').disabled=true;$('build-button').disabled=true;}
+if(!globalThis.Blob?.prototype?.slice||!globalThis.DecompressionStream){$('compatibility').textContent='Open this viewer in a full browser with file-reading and ZIP decompression support.';show('compatibility',true);$('open-button').disabled=true;}
 
 })();</script>
 </body>

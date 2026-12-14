@@ -1,81 +1,67 @@
-# 1Password emergency backup viewer
+# Offline 1Password export viewer
 
-A standalone HTML app that turns a local `.1pux` export into an encrypted emergency backup, then searches and displays that backup without a server, an account, or a 1Password installation.
+**One HTML file. Nothing to install.** Open your original `.1pux` backup to search your accounts, copy saved details, and view attached images. The entire app is included in the HTML file and works offline after downloading.
 
-**Start by opening `emergency-viewer.html` in a current desktop browser.** There is nothing to install. `index.html` is an identical copy for optional static hosting. No hosting is required.
+## Download and open
 
-## Create a backup on your Mac
+1. **[Download emergency-viewer.html](https://github.com/sswallace/1password-backup/raw/refs/heads/main/emergency-viewer.html)** and save it on your device. You only need this one file from the repository.
+2. **Double-click the HTML file** to open it in your browser. On a Mac, you can also right-click it and choose **Open With → Safari**.
+3. **Choose your original `.1pux` backup** and click **Open export**.
 
-1. Export your account from 1Password as **1PUX**, not CSV.
-2. Open `emergency-viewer.html` and select **Create a backup**.
-3. Choose the `.1pux` file and enter a long, unique backup passphrase twice. Keep the passphrase somewhere accessible independently of 1Password. This is a new passphrase for this backup, not a request for your account password.
-4. Wait for encryption and verification to finish. Select **Save encrypted backup**. The result is a binary `.vault` file, not a large Base64 HTML document.
-5. Keep `emergency-viewer.html` and the `.vault` file together, outside this repository, with a second copy in a separate location.
-6. Test the downloaded backup offline. Search for several entries, reveal a password, download an attachment, and verify all blocks. Test your actual emergency devices.
-7. The original `.1pux` remains unencrypted. Remove that working copy once your encrypted backup is verified, considering any synced folders and historical backups. This app does not delete it for you.
+Search for an account and select it to see its saved details and images. Use **Reveal** or **Copy** for individual fields. Choose **Close export** when finished or to open another backup.
 
-Re-export and create a fresh backup when your saved credentials change. This app is a read-only snapshot viewer, not a syncing password manager.
+If GitHub shows the HTML source instead of downloading it, open [the file page](emergency-viewer.html) and choose **Download raw file** (the down-arrow button). Keep the `.html` filename extension.
 
-## Open a backup
+## What to keep
 
-Open the HTML file, select your `.vault`, and enter the backup passphrase. Search titles, usernames, websites, tags, notes, and unconcealed fields. Filter by vault or include archived items. Reveal and copy individual fields, open HTTP(S) website links, download attached files, or inspect every exported field in the original item view.
+Keep these two files together on your computer or USB drive:
 
-TOTP codes are available where the export contains a standard `otpauth://totp` URI or Base32 secret. SHA-1, SHA-256, SHA-512, six/eight digits, and custom periods from 1–300 seconds are supported. The device clock must be correct. HOTP, Steam/custom encoders, push approval, and hardware-token authentication are not implemented.
+- **`emergency-viewer.html`** — the complete viewer app. It also works if you rename it to `1password-viewer.html`.
+- **Your original `.1pux` export** — the backup you created with 1Password.
 
-The viewer locks after five minutes without interaction or after thirty seconds hidden. Locking drops application references and clears the visible interface; it cannot promise secure memory erasure, clear system clipboard history, or remove downloaded files. Explicitly lock or close the tab when finished.
+The viewer and your data remain separate files. The app reads the export without changing or uploading it, and assumes the backup is secured separately. It does not ask for a backup passphrase or create another backup format.
 
-Use **All exported files and attachments** to find a file that was not linked to an item. **Restore the original 1Password export** downloads the exact original `.1pux` after an explicit checkbox acknowledging that the download is unencrypted.
+You do not need to clone this repository, run Terminal commands, or install Node.js. The source folders and development instructions below are for people changing the app.
 
-## Large exports
+## Items and attachments
 
-Designed around a roughly 110 MB export:
+Search covers titles, usernames, websites, tags, notes, and unconcealed fields. Filter by vault or include archived items. Password history and original item JSON remain available in the item view.
 
-- Unlock reads only a fixed header and an encrypted searchable index.
-- The original archive is retained as independently authenticated 4 MiB encrypted blocks.
-- Reading an attachment decrypts only the blocks covering its ZIP entry, then decompresses that entry. The entire archive is not decrypted on unlock.
-- No attachment Base64 expansion or external ZIP library is needed.
-- Creating a backup still accumulates encrypted output in a Blob. Restoring the full original or a large attachment also needs memory for that output. This is not a constant-memory writer and does not promise universal mobile support.
+Images display automatically beneath their owning item. **Hide image** clears a preview; **Show image** restores it. In **All exported files and attachments**, images load only when requested. JPEG, PNG, GIF, WebP, and other browser-supported raster formats can be previewed. HEIC and TIFF support varies by browser. Unsupported formats can be downloaded and opened in another app. SVG and non-image documents remain downloads.
 
-Limits: 2 GiB original archive; 32 MiB uncompressed `export.data`; 64 MiB encrypted index; 256 MiB per extracted attachment. The full original can still be restored when an individual attachment exceeds its extraction limit. Supports 1PUX version 3 in standard single-volume ZIP archives with stored or DEFLATE entries. ZIP64 and other ZIP compression schemes produce an explicit error.
+The attachment matcher supports two-underscore and three-underscore separators in exported filenames. Repeated ZIP filenames remain separate entries, labeled with an entry number. Closing the export clears its UI and image URLs; switching items clears that item's previews. The viewer stays open until you close the export or leave the page.
 
-## Compatibility and recovery limits
+Standard TOTP authenticator codes are available when Web Crypto is supported and the export contains a secret. The device clock must be correct. HOTP and custom encoders are not supported.
 
-- Intended for current desktop Safari, Chrome, Edge, and Firefox with Web Crypto, Blob APIs, and `DecompressionStream('deflate-raw')`. Actual verification results are below; intended support is not a claim that every browser was tested.
-- Local file handling on iOS/iPadOS and Android varies. A Files preview may not execute JavaScript. Test the precise workflow on your own device before relying on it. A static HTTPS copy of the viewer can provide another opening route, but fetching that copy requires connectivity and trust in its host. No hosted backup or offline service worker is configured here.
-- Clipboard permissions vary. If copying is unavailable, reveal the field and select its text manually.
-- 1Password desktop exports do **not** include passkeys. Preserve additional account recovery methods. This tool cannot recover data absent from the export.
-- No password-reset or forgotten-passphrase recovery mechanism exists.
-- Unknown item fields are preserved in the encrypted index and exact original archive. Some have a generic JSON display rather than a specialized editor.
+## Large exports and compatibility
 
-## Public repository: source code only
+Opening a roughly 110 MB export reads the ZIP directory and account metadata. File contents are read and decompressed individually when an attachment is displayed or downloaded. The viewer does not load or inflate every attachment on opening.
 
-This repository is intended for the application source and fictional tests. **Never commit `.1pux` exports, `.vault` backups, extracted files, or real credentials.** The ignore rules cover common backup paths, but are not a substitute for reviewing staged files. Even encrypted vaults should not be published: anyone with a copy can attempt offline passphrase guessing indefinitely.
+Supports 1PUX version 3, standard single-volume ZIP archives, and stored or DEFLATE entries. Limits: 2 GiB archive, 64 MiB ZIP directory, 32 MiB account metadata, 256 MiB per extracted attachment. ZIP64 and other compression methods are not supported. Large individual images still require memory for decompression and browser decoding.
 
-The application contains no network requests, analytics, CDN dependencies, service worker, cookies, or persistent browser database. CSP restricts scripts/styles to the bundled code and blocks connection APIs. External website links navigate only when explicitly clicked. Trust the downloaded viewer itself; a modified viewer could steal secrets. See [SECURITY.md](SECURITY.md).
+Use a full browser with Blob APIs and `DecompressionStream('deflate-raw')`. Clipboard support varies; reveal and select text if copying is unavailable. Web Crypto is used only for TOTP and is not needed to open an export. Mobile file previews may not run JavaScript; test your exact emergency device and opening process. This viewer can only show data actually present in the export.
 
-## Development
+Version 2 opens native `.1pux` exports only. Older custom `.vault` files can still be opened with the earlier encrypted viewer.
 
-Node.js 22 or newer is needed only to rebuild or test the source; there are no npm dependencies.
+## For developers
+
+The prebuilt HTML file is ready to use. These steps are only for changing the app. Node.js 22 or newer is needed to rebuild and test the sources; there are no npm dependencies.
 
 ```sh
 npm run build
 npm test
 ```
 
-The build embeds `src/core.js`, `src/app.js`, and `src/style.css` into two standalone HTML entry points with exact SHA-256 CSP hashes. The build is deterministic for identical sources.
+The build embeds the page, styles, core reader, image-preview component, and app into the single `emergency-viewer.html` file with exact Content Security Policy hashes. The app makes no network requests and uses no persistent browser database.
 
-Core tests use fictional data only and cover round-trip restoration, wrong passphrases, corruption, truncation, record substitution, fresh encryption parameters, ZIP validation, TOTP reference vectors, URL filtering, CSP, and a 110 MiB archive. A Chromium browser smoke test is available with `node tests/browser.mjs`; it uses a temporary isolated browser profile and synthetic data. On macOS it looks for Chrome in `/Applications`, or set `CHROME_BIN` to a Chromium executable.
+Automated tests cover direct native opening, metadata-only reads for a 110 MiB archive, close-during-read cleanup, ZIP validation, duplicate files, item associations, TOTP vectors, CSP, UI bindings, and preview lifecycle cleanup. Preview tests use a minimal DOM stand-in; they do not verify browser image decoding or visual layout. Actual Safari and mobile rendering still require testing on the intended devices. An optional synthetic Chromium smoke test is available as `node tests/browser.mjs`; it has not been run successfully in this development environment.
 
-Initial verification: all nine core tests pass under Node.js 26.8.2, including an exact 110 MiB round trip. JavaScript and installer syntax checks pass. The browser smoke test could not run in the development session because the isolated browser process could not start; interactive local-file browser access was also blocked. Browser UI behavior, Safari, and phone/tablet operation still require testing on the intended devices.
+## Repository contents
 
-The binary format is documented in [FORMAT.md](FORMAT.md), so recovery is not dependent on remembering implementation details.
+`scripts/install-mac.sh` is a maintainer helper for initializing and publishing a checkout. It is not a user installation step.
 
-## Sources
+Keep this repository for source code and fictional tests. Real exports, backup files, and attachments belong outside it. The source tree's ignore rules cover common backup filenames and directories.
 
-- [1Password 1PUX format](https://support.1password.com/1pux-format/)
-- [1Password export and passkey limitations](https://support.1password.com/export/)
-- [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
-- [Compression Streams API](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream)
-- [TOTP, RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)
+See [FORMAT.md](FORMAT.md) for the reader layout and [SECURITY.md](SECURITY.md) for the viewer's boundaries. The native format is described in [1Password's 1PUX documentation](https://support.1password.com/1pux-format/).
 
-Independent project; not affiliated with or endorsed by 1Password. This is new software without an independent security audit. Keep verified backups and independent recovery options.
+Independent project; not affiliated with or endorsed by 1Password.

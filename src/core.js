@@ -1,11 +1,8 @@
 /* Browser and Node-compatible core. No network or storage APIs. */
-export const FORMAT = Object.freeze({magic: '1PVLT001', headerSize: 64,
-  iterations: 600000, chunkSize: 4 * 1024 * 1024,
-  maxSource: 2 * 1024 ** 3, maxIndex: 64 * 1024 ** 2});
-const enc = new TextEncoder();
+export const LIMITS = Object.freeze({maxSource:2*1024**3,maxDirectory:64*1024**2,
+  maxMetadata:32*1024**2,maxAttachment:256*1024**2});
 const dec = new TextDecoder('utf-8', {fatal: true});
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
-const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
 const concat = (...parts) => { const b = new Uint8Array(parts.reduce((n,p) => n + p.length, 0)); let o = 0; for (const p of parts) { b.set(p,o); o += p.length; } return b; };
 const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
 async function bytes(blob, start, end) {
@@ -15,6 +12,12 @@ async function bytes(blob, start, end) {
   return b;
 }
 export function safeName(name) { return String(name || 'download').replace(/[\\/\x00-\x1f\x7f]/g, '_').slice(0, 180) || 'download'; }
+export function attachmentName(entry) {
+  const name=entry.name.split('/').pop().replace(/^[^/]+?_{2,3}/,'');
+  if(!(entry.duplicateCount>1))return safeName(name);
+  const suffix=` (entry ${entry.duplicateIndex} of ${entry.duplicateCount})`,dot=name.lastIndexOf('.');
+  return safeName(dot>0?name.slice(0,dot)+suffix+name.slice(dot):name+suffix);
+}
 export function safeURL(value) {
   try { const u = new URL(String(value)); return ['https:', 'http:'].includes(u.protocol) ? u.href : null; }
   catch { return null; }
@@ -28,7 +31,7 @@ export function crc32(b) { let c = 0xffffffff; for (const x of b) c = crcTable[(
 
 // Only read the ZIP directory and requested entries; never inflate all attachments.
 export async function readZipDirectory(blob) {
-  assert(blob.size >= 22 && blob.size <= FORMAT.maxSource, 'Choose a valid 1PUX file no larger than 2 GiB.');
+  assert(blob.size >= 22 && blob.size <= LIMITS.maxSource, 'Choose a valid 1PUX file no larger than 2 GiB.');
   const tailStart = Math.max(0, blob.size - 65557);
   const tail = await bytes(blob, tailStart, blob.size), tv = view(tail);
   let e = -1;
@@ -39,9 +42,9 @@ export async function readZipDirectory(blob) {
   assert(tv.getUint16(e + 4, true) === 0 && tv.getUint16(e + 6, true) === 0, 'Split ZIP archives are not supported.');
   const count = tv.getUint16(e + 10, true), size = tv.getUint32(e + 12, true), start = tv.getUint32(e + 16, true);
   assert(count !== 65535 && size !== 0xffffffff && start !== 0xffffffff, 'ZIP64 archives are not supported in this version.');
-  assert(count === tv.getUint16(e + 8, true) && size <= FORMAT.maxIndex && start + size <= tailStart + e, 'Invalid ZIP directory.');
+  assert(count === tv.getUint16(e + 8, true) && size <= LIMITS.maxDirectory && start + size <= tailStart + e, 'Invalid ZIP directory.');
   const directory = await bytes(blob, start, start + size), dv = view(directory);
-  const entries = [], names = new Set(); let p = 0;
+  const entries = [], names = new Map(); let p = 0;
   for (let i = 0; i < count; i++) {
     assert(p + 46 <= directory.length && dv.getUint32(p, true) === 0x02014b50, 'Invalid ZIP entry.');
     const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
@@ -52,18 +55,29 @@ export async function readZipDirectory(blob) {
     assert(!(flags & 1) && !(flags & 64) && [0, 8].includes(method), 'Unsupported ZIP encryption or compression.');
     assert(compressed !== 0xffffffff && uncompressed !== 0xffffffff && offset !== 0xffffffff && dv.getUint16(p + 34, true) === 0, 'ZIP64 or split entries are not supported.');
     const name = dec.decode(directory.subarray(p + 46, p + 46 + nl));
-    assert(!name.includes('\0') && !names.has(name), 'Duplicate or invalid ZIP entry name.'); names.add(name);
+    assert(name.length>0 && !name.includes('\0'), 'Invalid ZIP entry name: empty names and null characters are not supported.');
+    const occurrence=(names.get(name)||0)+1;
+    assert(occurrence===1 || !['export.data','export.attributes'].includes(name), 'Duplicate 1Password account-data file: this export is ambiguous.');
+    names.set(name,occurrence);
     assert(offset + 30 <= start, 'Invalid ZIP entry offset.');
     entries.push({name, method, flags, compressed, uncompressed, offset, crc: dv.getUint32(p + 16, true)});
     p += 46 + nl + xl + cl;
   }
   assert(p === directory.length, 'Unexpected ZIP directory data.');
   assert(names.has('export.data') && names.has('export.attributes'), 'This archive does not contain a 1Password export.');
+  // Filenames do not uniquely identify ZIP entries. Keep each attachment's own
+  // local-header offset, even if names or contents repeat. Never choose one copy
+  // silently; the index and original archive retain every occurrence.
+  const occurrences=new Map();
+  for(const entry of entries)if(names.get(entry.name)>1){
+    const index=(occurrences.get(entry.name)||0)+1;occurrences.set(entry.name,index);
+    entry.duplicateIndex=index;entry.duplicateCount=names.get(entry.name);
+  }
   return entries;
 }
 
-export async function extractEntry(read, entry, sourceSize, limit = 256 * 1024 ** 2) {
-  assert(entry && Number.isSafeInteger(entry.offset) && entry.offset >= 0 && entry.uncompressed <= limit, 'Attachment is too large to open here, or its entry is invalid. Restore the original export instead.');
+export async function extractEntry(read, entry, sourceSize, limit = LIMITS.maxAttachment) {
+  assert(entry && Number.isSafeInteger(entry.offset) && entry.offset >= 0 && entry.uncompressed <= limit, 'Attachment is too large to open here, or its entry is invalid. Open the original export with another compatible app.');
   const h = await read(entry.offset, entry.offset + 30), v = view(h);
   assert(v.getUint32(0, true) === 0x04034b50 && v.getUint16(8, true) === entry.method, 'Invalid ZIP local header.');
   assert(!(v.getUint16(6, true) & 1), 'Encrypted ZIP entries are unsupported.');
@@ -115,94 +129,32 @@ export function flattenItems(data) {
 
 export async function inspectExport(file) {
   const entries = await readZipDirectory(file), read = (s,e) => bytes(file,s,e);
-  const exportData = JSON.parse(dec.decode(await extractEntry(read, entries.find(e=>e.name==='export.data'), file.size, FORMAT.maxIndex / 2)));
+  const exportData = JSON.parse(dec.decode(await extractEntry(read, entries.find(e=>e.name==='export.data'), file.size, LIMITS.maxMetadata)));
   const attributes = JSON.parse(dec.decode(await extractEntry(read, entries.find(e=>e.name==='export.attributes'), file.size, 1024 ** 2)));
-  assert(attributes.version === 3, 'This builder supports 1PUX format version 3.');
+  assert(attributes.version === 3, 'This viewer supports 1PUX format version 3.');
   const items = flattenItems(exportData);
   return {exportData, attributes, entries, itemCount: items.length,
     fileCount: entries.filter(e=>e.name.startsWith('files/') && !e.name.endsWith('/')).length};
 }
 
-async function keyFromPassword(password, salt, iterations) {
-  const encoded = enc.encode(password);
-  try {
-    const material = await crypto.subtle.importKey('raw', encoded, 'PBKDF2', false, ['deriveKey']);
-    return await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations}, material,
-      {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
-  } finally { encoded.fill(0); }
-}
-function params(header, record) {
-  const iv = new Uint8Array(12); iv.set(header.subarray(48,56)); new DataView(iv.buffer).setUint32(8,record,false);
-  return {name:'AES-GCM', iv, additionalData: concat(header,u32(record)), tagLength:128};
-}
-export async function buildBackup(file, password, progress = ()=>{}, inspection) {
-  assert(typeof password === 'string' && password.length >= 16, 'Use at least 16 characters; a long, unique passphrase is best.');
-  const scanned = inspection || await inspectExport(file);
-  const index = {version:1, createdAt: new Date().toISOString(), sourceName:safeName(file.name || 'backup.1pux'),
-    attributes:scanned.attributes, exportData:scanned.exportData, entries:scanned.entries};
-  const indexBytes = enc.encode(JSON.stringify(index));
-  assert(indexBytes.length + 16 <= FORMAT.maxIndex, 'The searchable index exceeds this version’s 64 MiB limit.');
-  const header = new Uint8Array(FORMAT.headerSize), h = view(header);
-  header.set(enc.encode(FORMAT.magic)); h.setUint32(8,FORMAT.iterations,true); h.setUint32(12,FORMAT.chunkSize,true);
-  h.setBigUint64(16,BigInt(file.size),true); h.setUint32(24,indexBytes.length+16,true);
-  const count = Math.ceil(file.size/FORMAT.chunkSize); h.setUint32(28,count,true);
-  crypto.getRandomValues(header.subarray(32,48)); crypto.getRandomValues(header.subarray(48,56));
-  progress(0,'Deriving encryption key…');
-  const key = await keyFromPassword(password,header.subarray(32,48),FORMAT.iterations);
-  const parts = [header];
-  try { parts.push(await crypto.subtle.encrypt(params(header,0),key,indexBytes)); }
-  finally { indexBytes.fill(0); }
-  for (let i=0;i<count;i++) {
-    const plain = await bytes(file,i*FORMAT.chunkSize,Math.min(file.size,(i+1)*FORMAT.chunkSize));
-    try { parts.push(await crypto.subtle.encrypt(params(header,i+1),key,plain)); }
-    finally { plain.fill(0); }
-    progress((i+1)/count,`Encrypting original export: ${i+1} of ${count} blocks`);
-  }
-  return new Blob(parts,{type:'application/octet-stream'});
-}
-
-export async function openBackup(file,password) {
-  const header = await bytes(file,0,FORMAT.headerSize), h = view(header);
-  assert(dec.decode(header.subarray(0,8)) === FORMAT.magic, 'Not a supported emergency backup file.');
-  assert(h.getUint32(8,true) === FORMAT.iterations && h.getUint32(12,true) === FORMAT.chunkSize && header.subarray(56).every(b=>b===0), 'Unsupported or damaged backup header.');
-  const originalSize = Number(h.getBigUint64(16,true)), indexSize=h.getUint32(24,true), count=h.getUint32(28,true);
-  assert(Number.isSafeInteger(originalSize) && originalSize >= 22 && originalSize <= FORMAT.maxSource && indexSize >= 16 && indexSize <= FORMAT.maxIndex, 'Invalid backup sizes.');
-  assert(count===Math.ceil(originalSize/FORMAT.chunkSize) && file.size===64+indexSize+originalSize+16*count, 'Backup is incomplete or has unexpected extra data.');
-  const key=await keyFromPassword(password,header.subarray(32,48),FORMAT.iterations); let plain;
-  try { plain=new Uint8Array(await crypto.subtle.decrypt(params(header,0),key,await bytes(file,64,64+indexSize))); }
-  catch { throw new Error('Unable to unlock. Check your passphrase; the backup may also be damaged.'); }
-  let index;
-  try { index=JSON.parse(dec.decode(plain)); } finally { plain.fill(0); }
-  assert(index.version===1 && Array.isArray(index.entries), 'Unsupported backup index.');
-  flattenItems(index.exportData);
-  let activeKey=key, active=true;
-  const check=()=>assert(active,'The backup has been locked.');
-  const chunk=async n=>{
-    check(); const start=64+indexSize+n*(FORMAT.chunkSize+16);
-    const length=Math.min(FORMAT.chunkSize,originalSize-n*FORMAT.chunkSize)+16;
-    let b;
-    try { b=new Uint8Array(await crypto.subtle.decrypt(params(header,n+1),activeKey,await bytes(file,start,start+length))); }
-    catch { throw new Error('Backup block failed authentication. The file may be damaged.'); }
-    if(!active) { b.fill(0); check(); } return b;
-  };
+export async function openExport(file) {
+  assert(!/\.vault$/i.test(file.name||''),'Choose your original .1pux export.');
+  let source=file,index=await inspectExport(file),active=true;
+  const originalSize=file.size;
+  index.sourceName=file.name||'backup.1pux';
+  const check=()=>assert(active,'The export has been closed.');
   const read=async(start,end)=>{
-    check(); assert(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>=start&&end<=originalSize,'Invalid archive range.');
-    const out=new Uint8Array(end-start);
-    for(let n=Math.floor(start/FORMAT.chunkSize);n<Math.ceil(end/FORMAT.chunkSize);n++) {
-      const b=await chunk(n), left=Math.max(start,n*FORMAT.chunkSize), right=Math.min(end,(n+1)*FORMAT.chunkSize);
-      out.set(b.subarray(left-n*FORMAT.chunkSize,right-n*FORMAT.chunkSize),left-start); b.fill(0);
-    }
-    check(); return out;
+    check();const content=await bytes(source,start,end);
+    if(!active){content.fill(0);check();}
+    return content;
   };
-  return {index, originalSize, read,
-    async attachment(entry) { check(); const b=await extractEntry(read,entry,originalSize); check(); return b; },
-    async restore(progress=()=>{}) {
-      check(); const parts=[];
-      for(let n=0;n<count;n++) { const b=await chunk(n); parts.push(new Blob([b])); b.fill(0); progress((n+1)/count); }
-      check(); return new Blob(parts,{type:'application/octet-stream'});
+  return {index,originalSize,read,
+    async attachment(entry){
+      check();const content=await extractEntry(read,entry,originalSize);
+      if(!active){content.fill(0);check();}
+      return content;
     },
-    async verify(progress=()=>{}) { for(let n=0;n<count;n++) { const b=await chunk(n); b.fill(0); progress((n+1)/count); } check(); },
-    lock() { active=false; activeKey=null; this.index=null; index=null; }
+    close(){active=false;source=null;file=null;index=null;this.index=null;}
   };
 }
 
@@ -226,7 +178,9 @@ export function itemAttachments(item,entries) {
   const refs=[];
   const visit=o=> { if(!o||typeof o!=='object')return; if(typeof o.documentId==='string')refs.push(o.documentId); if(typeof o.documentID==='string')refs.push(o.documentID); for(const v of Object.values(o))if(typeof v==='object')visit(v); };
   visit(item.details);
-  return entries.filter(e=>!e.name.endsWith('/')&&refs.some(id=>e.name===`files/${id}`||e.name.startsWith(`files/${id}___`)));
+  // Exports use both ID__filename and ID___filename. Match the complete ID
+  // plus delimiter so similarly named files cannot attach to the wrong item.
+  return entries.filter(e=>!e.name.endsWith('/')&&refs.some(id=>id&&(e.name===`files/${id}`||e.name.startsWith(`files/${id}__`))));
 }
 function base32(input) {
   const s=input.toUpperCase().replace(/[\s-]/g,'').replace(/=+$/,'');
@@ -236,6 +190,7 @@ function base32(input) {
   return new Uint8Array(out);
 }
 export async function totp(input,time=Date.now()) {
+  assert(globalThis.crypto?.subtle,'Authenticator codes are unavailable in this browser.');
   let secret=input,algorithm='SHA1',digits=6,period=30;
   if(input.startsWith('otpauth://')) {
     const u=new URL(input); assert(u.hostname==='totp','Only time-based authenticator codes are supported.');

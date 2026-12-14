@@ -1,9 +1,12 @@
 const $ = id => document.getElementById(id);
-const viewerSource = '<!doctype html>\n' + document.documentElement.outerHTML;
 let session=null, items=[], selectedId=null, busy=false, operation=0, resultLimit=100, fileLimit=100;
-let generated=null, generatedName='', lastActivity=Date.now(), hiddenAt=0, detailGeneration=0;
+let detailGeneration=0;
 let otpTimer=null;
 const blobURLs=new Set();
+const imagePreviews=new Map();
+function clearImagePreviews(root){
+  for(const [host,preview] of imagePreviews)if(!root||root.contains(host)){preview.dispose();imagePreviews.delete(host);}
+}
 const show=(id,visible)=>{$(id).hidden=!visible;};
 const formatSize=n=>n>=1024**2?`${(n/1024**2).toFixed(1)} MiB`:`${(n/1024).toFixed(1)} KiB`;
 function message(text,isError=false,fraction) {
@@ -18,46 +21,17 @@ function download(blob,name) {
 }
 function setBusy(value) {
   busy=value;
-  for(const id of ['open-button','build-button','open-tab','build-tab','open-created','export-file','backup-file'])$(id).disabled=value;
+  for(const id of ['open-button','export-file'])$(id).disabled=value;
 }
-function tab(build) {
-  show('build-panel',build);show('open-panel',!build);
-  $('build-tab').setAttribute('aria-selected',String(build));$('open-tab').setAttribute('aria-selected',String(!build));
-  $('open-password').value='';$('build-password').value='';$('confirm-password').value='';
-}
-$('open-tab').onclick=()=>tab(false);$('build-tab').onclick=()=>tab(true);
-$('save-viewer').onclick=()=>download(new Blob([viewerSource],{type:'text/html'}),'emergency-viewer.html');
-for(const id of ['open-tab','build-tab'])$(id).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(!busy){tab(id==='open-tab');$(id==='open-tab'?'build-tab':'open-tab').focus();}}});
-
-$('build-form').addEventListener('submit',async e=>{
-  e.preventDefault();if(busy)return;
-  const file=$('export-file').files[0];let password=$('build-password').value;
-  if(!file)return;
-  if(password!==$('confirm-password').value){message('The passphrases do not match.',true);return;}
-  if(password.length<16){message('Use a passphrase with at least 16 characters.',true);return;}
-  generated=null;show('created',false);setBusy(true);message('Reading the export index…',false,0);
-  try {
-    const inspected=await inspectExport(file);
-    const count=inspected.itemCount,files=inspected.fileCount;
-    const result=await buildBackup(file,password,(p,t)=>message(t,false,p),inspected);
-    message('Checking the encrypted backup…',false,0);
-    const check=await openBackup(result,password);
-    try {await check.verify(p=>message('Verifying every encrypted block…',false,p));}finally{check.lock();}
-    generated=result;generatedName=`emergency-backup-${new Date().toISOString().slice(0,10)}.vault`;$('backup-file').required=false;
-    $('created-summary').textContent=`${count.toLocaleString()} items · ${files.toLocaleString()} exported files · ${formatSize(result.size)}. All encrypted blocks verified. Save both the backup and this viewer.`;
-    show('created',true);message('Backup created and verified. Save it using the button below.');
-  } catch(err) {message(err.message||'Could not create the backup.',true);}
-  finally {password='';$('build-password').value='';$('confirm-password').value='';$('export-file').value='';setBusy(false);}
-});
-$('download-backup').onclick=()=>{if(generated)download(generated,generatedName);};
-$('open-created').onclick=()=>{tab(false);$('backup-file').value='';message('Enter your backup passphrase to open the newly created backup.');$('open-password').focus();};
 
 $('open-form').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
-  const file=$('backup-file').files[0]||generated; if(!file){message('Choose an encrypted .vault backup first.',true);return;}
-  let password=$('open-password').value;setBusy(true);message('Unlocking the searchable index…');
+  const file=$('export-file').files[0];if(!file){message('Choose a .1pux export first.',true);return;}
+  const op=++operation;setBusy(true);message('Reading your 1Password export…');
   try {
-    session=await openBackup(file,password);lastActivity=Date.now();hiddenAt=document.hidden?Date.now():0;
+    const opened=await openExport(file);
+    if(op!==operation){opened.close();return;}
+    session=opened;
     items=flattenItems(session.index.exportData).map(row=>{
       const item=row.item, fields=itemFields(item);
       const searchable=fields.filter(f=>!f.secret).map(f=>f.value).join(' ');
@@ -67,32 +41,27 @@ $('open-form').addEventListener('submit',async e=>{
     const filter=$('vault-filter');filter.replaceChildren(new Option('All vaults',''));const seen=new Set();
     for(const row of items)if(!seen.has(row.vaultId)){seen.add(row.vaultId);filter.add(new Option(`${row.account} / ${row.vault}`,row.vaultId));}
     const stamp=session.index.attributes?.createdAt;
-    const date=Number.isFinite(stamp)?new Date(stamp*1000):new Date(session.index.createdAt);
-    $('snapshot').textContent=`Export: ${Number.isNaN(date.getTime())?'unknown date':date.toLocaleString()} · ${items.length.toLocaleString()} items · Original export ${formatSize(session.originalSize)}`;
+    const date=Number.isFinite(stamp)?new Date(stamp*1000):null;
+    $('snapshot').textContent=`Export: ${!date||Number.isNaN(date.getTime())?'unknown date':date.toLocaleString()} · ${items.length.toLocaleString()} items · Original export ${formatSize(session.originalSize)}`;
     $('search').value='';$('state-filter').value='active';$('file-search').value='';resultLimit=100;fileLimit=100;
-    show('welcome',false);show('created',false);show('workspace',true);show('lock',true);show('status-wrap',false);
+    show('welcome',false);show('workspace',true);show('close-export',true);show('status-wrap',false);
     renderItems();renderFiles();$('search').focus();
-  } catch(err){if(session){session.lock();session=null;}message(err.message||'Could not unlock the backup.',true);}
-  finally{password='';$('open-password').value='';$('backup-file').value='';setBusy(false);}
+  } catch(err){if(op===operation){closeExport();message(err.message||'Could not open the export.',true);}}
+  finally{if(op===operation){$('export-file').value='';setBusy(false);}}
 });
 
-function lockVault(note='Vault locked.') {
-  operation++;detailGeneration++;clearInterval(otpTimer);otpTimer=null;$('backup-file').required=true;
-  if(session)session.lock();session=null;items=[];selectedId=null;generated=null;
+function closeExport(note='Export closed.') {
+  operation++;detailGeneration++;clearInterval(otpTimer);otpTimer=null;
+  clearImagePreviews();
+  if(session)session.close();session=null;items=[];selectedId=null;
   for(const url of blobURLs)URL.revokeObjectURL(url);blobURLs.clear();
   $('item-list').replaceChildren();$('detail').replaceChildren();$('file-list').replaceChildren();$('vault-filter').replaceChildren(new Option('All vaults',''));
-  $('search').value='';$('file-search').value='';$('snapshot').textContent='';$('result-count').textContent='';$('created-summary').textContent='';
-  $('restore-confirm').checked=false;$('restore').disabled=true;$('file-browser').open=false;
-  show('workspace',false);show('lock',false);show('welcome',true);show('created',false);tab(false);setBusy(false);message(note);
+  $('search').value='';$('file-search').value='';$('snapshot').textContent='';$('result-count').textContent='';$('export-file').value='';
+  $('file-browser').open=false;
+  show('workspace',false);show('close-export',false);show('welcome',true);setBusy(false);message(note);
 }
-$('lock').onclick=()=>lockVault();
-for(const event of ['pointerdown','keydown','input','scroll'])document.addEventListener(event,()=>{lastActivity=Date.now();},{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)hiddenAt=Date.now();
-  else{if(session&&hiddenAt&&Date.now()-hiddenAt>=30000)lockVault('Vault locked after the page was hidden.');hiddenAt=0;}
-});
-setInterval(()=>{if(session&&(Date.now()-lastActivity>=300000||(hiddenAt&&Date.now()-hiddenAt>=30000)))lockVault('Vault locked automatically.');},1000);
-window.addEventListener('pagehide',()=>{if(session)lockVault();});
+$('close-export').onclick=()=>closeExport();
+window.addEventListener('pagehide',()=>closeExport());
 
 async function copy(value,b) {
   const label=b.textContent;
@@ -127,6 +96,7 @@ function addField(parent,field) {
 }
 function selectItem(row) {
   if(!session)return;selectedId=row.id;const gen=++detailGeneration;clearInterval(otpTimer);otpTimer=null;renderItems();
+  clearImagePreviews($('detail'));
   const d=$('detail');d.replaceChildren(node('p',`${row.account} / ${row.vault}`,'small muted'),node('h2',row.title));
   const item=row.item,detail=item.details||{};
   const urls=[item.overview?.url,...(item.overview?.urls||[]).map(u=>u.url)];
@@ -144,18 +114,30 @@ function selectItem(row) {
   otpTimer=setInterval(updateCodes,1000);
   if(detail.notesPlain){d.append(node('h3','Notes'),node('p',detail.notesPlain,'notes'));d.append(button('Copy notes',e=>copy(detail.notesPlain,e.currentTarget)));}
   const attachments=itemAttachments(item,session.index.entries);
-  if(attachments.length){d.append(node('h3','Attachments'));for(const entry of attachments)d.append(fileRow(entry));}
+  if(attachments.length){d.append(node('h3','Attachments'));for(const entry of attachments)d.append(fileRow(entry,true));}
   if(detail.passwordHistory?.length){const history=node('details');history.append(node('summary',`${detail.passwordHistory.length} previous passwords`));for(const h of detail.passwordHistory)addField(history,{label:h.time?new Date(h.time*1000).toLocaleString():'Previous password',value:String(h.value??''),secret:true});d.append(node('h3','Password history'),history);}
   const raw=node('details');raw.append(node('summary','All exported fields (includes secrets)'));
   raw.addEventListener('toggle',()=>{if(raw.open){if(!raw.querySelector('pre'))raw.append(node('pre',JSON.stringify(item,null,2),'raw'));}else raw.querySelector('pre')?.remove();});d.append(node('h3','Original item data'),raw);
 }
-function fileRow(entry){
-  const row=node('div',undefined,'file-row');row.append(node('span',`${entry.name.replace(/^files\//,'').replace(/^[^/]+___/,'')} · ${formatSize(entry.uncompressed)}`));
-  row.append(button('Download',e=>runSessionAction(e.currentTarget,async s=>{
-    const content=await s.attachment(entry);return ()=>{download(new Blob([content],{type:'application/octet-stream'}),entry.name.split('/').pop().replace(/^[^/]+___/,''));content.fill(0);};
-  },'Attachment decrypted. Its downloaded copy is unencrypted.')));return row;
+function fileRow(entry,autoPreview=false){
+  const card=node('div',undefined,'attachment'),row=node('div',undefined,'file-row'),controls=node('div',undefined,'attachment-controls');
+  row.append(node('span',`${attachmentName(entry)} · ${formatSize(entry.uncompressed)}`),controls);card.append(row);
+  if(imageMimeType(entry.name)){
+    let host=null;
+    const toggle=button('Show image',()=>{if(host){clearImagePreviews(host);host.remove();host=null;toggle.textContent='Show image';}else showImage();});
+    function showImage(){
+      if(!session)return;const s=session;
+      host=node('div',undefined,'attachment-preview');card.append(host);toggle.textContent='Hide image';
+      imagePreviews.set(host,createImagePreview({host,entry,session:s,isCurrent:()=>session===s,label:attachmentName(entry)}));
+    }
+    controls.append(toggle);if(autoPreview)showImage();
+  }
+  controls.append(button('Download',e=>runSessionAction(e.currentTarget,async s=>{
+    const content=await s.attachment(entry);return ()=>{download(new Blob([content],{type:'application/octet-stream'}),attachmentName(entry));content.fill(0);};
+  },'Attachment downloaded.')));return card;
 }
-function renderFiles(){if(!session)return;const q=$('file-search').value.toLowerCase();const entries=session.index.entries.filter(e=>e.name.startsWith('files/')&&!e.name.endsWith('/')&&e.name.toLowerCase().includes(q));$('file-list').replaceChildren(...entries.slice(0,fileLimit).map(fileRow));show('file-more',entries.length>fileLimit);}
+function renderFiles(){if(!session)return;clearImagePreviews($('file-list'));const q=$('file-search').value.toLowerCase();const entries=session.index.entries.filter(e=>e.name.startsWith('files/')&&!e.name.endsWith('/')&&e.name.toLowerCase().includes(q));$('file-list').replaceChildren(...entries.slice(0,fileLimit).map(entry=>fileRow(entry)));show('file-more',entries.length>fileLimit);}
+$('file-browser').addEventListener('toggle',()=>{if(!$('file-browser').open){clearImagePreviews($('file-list'));renderFiles();}});
 $('file-search').oninput=()=>{fileLimit=100;renderFiles();};$('file-more').onclick=()=>{fileLimit+=100;renderFiles();};
 async function runSessionAction(b,fn,success) {
   if(!session||busy)return;const s=session,op=operation;b.disabled=true;setBusy(true);message('Working…',false,0);
@@ -163,8 +145,4 @@ async function runSessionAction(b,fn,success) {
   catch(err){if(session===s&&op===operation)message(err.message||'Operation failed.',true);}
   finally{b.disabled=false;if(op===operation)setBusy(false);}
 }
-$('verify').onclick=e=>runSessionAction(e.currentTarget,async s=>{await s.verify(p=>{if(session===s)message('Verifying encrypted blocks…',false,p);});},'Every encrypted block passed authentication.');
-$('restore-confirm').onchange=()=>{$('restore').disabled=!$('restore-confirm').checked;};
-$('restore').onclick=e=>{if(!$('restore-confirm').checked)return;runSessionAction(e.currentTarget,async s=>{const name=s.index.sourceName,blob=await s.restore(p=>{if(session===s)message('Restoring original export…',false,p);});return()=>download(blob,name);},'Original export downloaded. This copy is unencrypted.');};
-
-if(!globalThis.crypto?.subtle||!globalThis.Blob?.prototype?.slice){$('compatibility').textContent='This environment cannot run the encrypted viewer. Open the file in a current full browser with Web Crypto support.';show('compatibility',true);$('open-button').disabled=true;$('build-button').disabled=true;}
+if(!globalThis.Blob?.prototype?.slice||!globalThis.DecompressionStream){$('compatibility').textContent='Open this viewer in a full browser with file-reading and ZIP decompression support.';show('compatibility',true);$('open-button').disabled=true;}
