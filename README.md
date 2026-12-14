@@ -2,6 +2,23 @@
 
 **One HTML file. Nothing to install.** Open your original `.1pux` backup to search your accounts, copy saved details, and view attached images. The entire app is included in the HTML file and works offline after downloading.
 
+## Save a backup from 1Password
+
+On a Mac, use the **1Password 8 desktop app**:
+
+1. Launch 1Password and unlock your account.
+2. From the macOS menu bar, choose **File → Export**, then select the account to back up.
+3. Confirm with your 1Password account password, or complete your organization's SSO sign-in if prompted.
+4. Select **1Password Unencrypted Export (.1pux)** and click **Export Data**. This viewer requires **1PUX**, not CSV.
+5. Choose your protected backup folder or USB drive, then click **Open** to confirm the destination.
+6. Keep the resulting `.1pux` file. Follow **Download and open** below to view it directly; you do not need to unzip it.
+
+For **1Password 8 on Windows or Linux**, start from the **⋯** menu at the top of the sidebar, choose **Export**, and select your account. Choose the same **1PUX** format.
+
+Repeat for each account you want to back up. Export a fresh copy when your saved information changes; this is a snapshot, not a live sync. Desktop exports do not include passkeys.
+
+See [1Password's official export instructions](https://support.1password.com/export/) for the current steps on each platform.
+
 ## Download and open
 
 1. **[Download emergency-viewer.html](https://github.com/sswallace/1password-backup/raw/refs/heads/main/emergency-viewer.html)** and save it on your device. You only need this one file from the repository.
